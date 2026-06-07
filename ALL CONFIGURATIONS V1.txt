@@ -1,0 +1,2822 @@
+ROUTER
+CAMPUS 1
+CAMPUS1#sh run
+Building configuration...
+
+Current configuration : 1387 bytes
+!
+version 15.1
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+no service password-encryption
+!
+hostname CAMPUS1
+!
+!
+!
+!
+!
+!
+!
+!
+no ip cef
+no ipv6 cef
+!
+!
+!
+!
+license udi pid CISCO2911/K9 sn FTX1524H9SV-
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+spanning-tree mode pvst
+!
+!
+!
+!
+!
+!
+interface GigabitEthernet0/0
+ description DMZ
+ ip address 10.1.50.1 255.255.255.0
+ ip access-group DMZ_WEB_ONLY out
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/1
+ no ip address
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/2
+ ip address 10.1.1.1 255.255.255.252
+ duplex auto
+ speed auto
+!
+interface Serial0/0/0
+ ip address 10.1.255.1 255.255.255.252
+!
+interface Serial0/0/1
+ no ip address
+ clock rate 2000000
+ shutdown
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+ip classless
+ip route 10.1.10.0 255.255.255.0 10.1.1.2 
+ip route 10.1.20.0 255.255.255.0 10.1.1.2 
+ip route 10.1.30.0 255.255.255.0 10.1.1.2 
+ip route 10.2.40.0 255.255.255.0 10.1.255.2 
+ip route 10.1.40.0 255.255.255.0 10.1.1.2 
+!
+ip flow-export version 9
+!
+!
+ip access-list extended DMZ_WEB_ONLY
+ permit tcp 10.1.10.0 0.0.0.255 host 10.1.50.10 eq www
+ permit tcp 10.1.10.0 0.0.0.255 host 10.1.50.10 eq 443
+ permit icmp 10.1.10.0 0.0.0.255 host 10.1.50.10
+ deny ip any host 10.1.50.10
+ deny ip any 10.1.50.0 0.0.0.255
+ permit ip any any
+!
+!
+!
+!
+!
+line con 0
+!
+line aux 0
+!
+line vty 0 4
+ login
+!
+!
+!
+end
+CAMPUS1#sh ip int br
+Interface              IP-Address      OK? Method Status                Protocol 
+GigabitEthernet0/0     10.1.50.1       YES manual up                    up 
+GigabitEthernet0/1     unassigned      YES unset  up                    up 
+GigabitEthernet0/2     10.1.1.1        YES manual up                    up 
+Serial0/0/0            10.1.255.1      YES manual up                    up 
+Serial0/0/1            unassigned      YES unset  administratively down down 
+Vlan1                  unassigned      YES unset  administratively down down
+CAMPUS1#sh ip rou
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, E - EGP
+       i - IS-IS, L1 - IS-IS level-1, L2 - IS-IS level-2, ia - IS-IS inter area
+       * - candidate default, U - per-user static route, o - ODR
+       P - periodic downloaded static route
+
+Gateway of last resort is not set
+
+     10.0.0.0/8 is variably subnetted, 11 subnets, 3 masks
+C       10.1.1.0/30 is directly connected, GigabitEthernet0/2
+L       10.1.1.1/32 is directly connected, GigabitEthernet0/2
+S       10.1.10.0/24 [1/0] via 10.1.1.2
+S       10.1.20.0/24 [1/0] via 10.1.1.2
+S       10.1.30.0/24 [1/0] via 10.1.1.2
+S       10.1.40.0/24 [1/0] via 10.1.1.2
+C       10.1.50.0/24 is directly connected, GigabitEthernet0/0
+L       10.1.50.1/32 is directly connected, GigabitEthernet0/0
+C       10.1.255.0/30 is directly connected, Serial0/0/0
+L       10.1.255.1/32 is directly connected, Serial0/0/0
+S       10.2.40.0/24 [1/0] via 10.1.255.2
+
+CAMPUS1#sh vla br
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    
+1002 fddi-default                     active    
+1003 token-ring-default               active    
+1004 fddinet-default                  active    
+1005 trnet-default                    active    
+
+CAMPUS1#sh standby br
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State    Active          Standby         Virtual IP
+CAMPUS1#sh access-lists
+Extended IP access list DMZ_WEB_ONLY
+    10 permit tcp 10.1.10.0 0.0.0.255 host 10.1.50.10 eq www
+    20 permit tcp 10.1.10.0 0.0.0.255 host 10.1.50.10 eq 443
+    30 permit icmp 10.1.10.0 0.0.0.255 host 10.1.50.10
+    40 deny ip any host 10.1.50.10
+    50 deny ip any 10.1.50.0 0.0.0.255
+    60 permit ip any any
+
+CAMPUS1#sh ip dhcp pool
+CAMPUS1#sh ip dhcp binding
+IP address       Client-ID/              Lease expiration        Type
+                 Hardware address
+CAMPUS1#
+
+-------------------------------------------------------------------------------------
+
+
+MULTILAYER SWITCH
+DMAIN
+DMAIN#sh ru
+Building configuration...
+
+Current configuration : 3585 bytes
+!
+version 12.2(37)SE1
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+no service password-encryption
+!
+hostname DMAIN
+!
+!
+no profinet
+!
+!
+!
+!
+!
+ip routing
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+spanning-tree mode rapid-pvst
+spanning-tree vlan 10,20,30,40,100 priority 4096
+!
+!
+!
+!
+!
+!
+interface Port-channel1
+ switchport trunk allowed vlan 10,20,30,40,99-100
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+!
+interface Port-channel2
+ switchport trunk allowed vlan 10,20,30,40,99-100
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+!
+interface FastEthernet0/1
+ switchport trunk allowed vlan 10,20,30,40,99-100
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-group 1 mode active
+!
+interface FastEthernet0/2
+ switchport trunk allowed vlan 10,20,30,40,99-100
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-group 1 mode active
+!
+interface FastEthernet0/3
+ switchport trunk allowed vlan 10,20,30,40,99-100
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-group 2 mode active
+!
+interface FastEthernet0/4
+ switchport trunk allowed vlan 10,20,30,40,99-100
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-group 2 mode active
+!
+interface FastEthernet0/5
+!
+interface FastEthernet0/6
+!
+interface FastEthernet0/7
+!
+interface FastEthernet0/8
+!
+interface FastEthernet0/9
+!
+interface FastEthernet0/10
+ switchport access vlan 100
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/11
+!
+interface FastEthernet0/12
+!
+interface FastEthernet0/13
+!
+interface FastEthernet0/14
+!
+interface FastEthernet0/15
+!
+interface FastEthernet0/16
+!
+interface FastEthernet0/17
+ switchport trunk encapsulation dot1q
+!
+interface FastEthernet0/18
+ switchport trunk encapsulation dot1q
+!
+interface FastEthernet0/19
+!
+interface FastEthernet0/20
+!
+interface FastEthernet0/21
+!
+interface FastEthernet0/22
+!
+interface FastEthernet0/23
+!
+interface FastEthernet0/24
+!
+interface GigabitEthernet0/1
+!
+interface GigabitEthernet0/2
+ no switchport
+ ip address 10.1.1.2 255.255.255.252
+ duplex auto
+ speed auto
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface Vlan10
+ mac-address 000c.cfdc.0701
+ ip address 10.1.10.1 255.255.255.0
+ ip helper-address 10.1.100.10
+ standby 10 ip 10.1.10.254
+ standby 10 priority 110
+ standby 10 preempt
+!
+interface Vlan20
+ mac-address 000c.cfdc.0702
+ ip address 10.1.20.1 255.255.255.0
+ ip helper-address 10.1.100.10
+ standby 20 ip 10.1.20.254
+ standby 20 priority 110
+ standby 20 preempt
+!
+interface Vlan30
+ mac-address 000c.cfdc.0703
+ ip address 10.1.30.1 255.255.255.0
+ ip helper-address 10.1.100.10
+ standby 30 ip 10.1.30.254
+ standby 30 priority 110
+ standby 30 preempt
+!
+interface Vlan40
+ mac-address 000c.cfdc.0704
+ ip address 10.1.40.1 255.255.255.0
+ ip helper-address 10.1.100.10
+ standby 40 ip 10.1.40.254
+ standby 40 priority 110
+ standby 40 preempt
+!
+interface Vlan50
+ mac-address 000c.cfdc.0705
+ ip address 192.168.50.1 255.255.255.0
+!
+interface Vlan99
+ mac-address 000c.cfdc.0706
+ ip address 10.1.99.1 255.255.255.0
+!
+interface Vlan100
+ mac-address 000c.cfdc.0707
+ ip address 10.1.100.1 255.255.255.0
+!
+ip classless
+ip route 0.0.0.0 0.0.0.0 10.1.1.1 
+!
+ip flow-export version 9
+!
+!
+ip access-list extended BLOCK_VLAN10_TO_VLAN30
+ deny ip 10.1.10.0 0.0.0.255 10.1.30.0 0.0.0.255
+ permit ip any any
+ip access-list extended FILE_SERVER_RESTRICT
+ permit tcp 192.168.10.0 0.0.0.255 host 192.168.50.10 eq ftp
+ deny ip any host 192.168.50.10
+ permit ip any any
+!
+!
+!
+!
+!
+!
+line con 0
+!
+line aux 0
+!
+line vty 0 4
+ login
+!
+!
+!
+!
+end
+
+DMAIN#sh ip int br
+Interface              IP-Address      OK? Method Status                Protocol 
+Port-channel1          unassigned      YES unset  up                    up 
+Port-channel2          unassigned      YES unset  up                    up 
+FastEthernet0/1        unassigned      YES unset  up                    up 
+FastEthernet0/2        unassigned      YES unset  up                    up 
+FastEthernet0/3        unassigned      YES unset  up                    up 
+FastEthernet0/4        unassigned      YES unset  up                    up 
+FastEthernet0/5        unassigned      YES unset  down                  down 
+FastEthernet0/6        unassigned      YES unset  down                  down 
+FastEthernet0/7        unassigned      YES unset  down                  down 
+FastEthernet0/8        unassigned      YES unset  down                  down 
+FastEthernet0/9        unassigned      YES unset  down                  down 
+FastEthernet0/10       unassigned      YES unset  up                    up 
+FastEthernet0/11       unassigned      YES unset  down                  down 
+FastEthernet0/12       unassigned      YES unset  down                  down 
+FastEthernet0/13       unassigned      YES unset  down                  down 
+FastEthernet0/14       unassigned      YES unset  down                  down 
+FastEthernet0/15       unassigned      YES unset  down                  down 
+FastEthernet0/16       unassigned      YES unset  down                  down 
+FastEthernet0/17       unassigned      YES unset  down                  down 
+FastEthernet0/18       unassigned      YES unset  down                  down 
+FastEthernet0/19       unassigned      YES unset  down                  down 
+FastEthernet0/20       unassigned      YES unset  down                  down 
+FastEthernet0/21       unassigned      YES unset  down                  down 
+FastEthernet0/22       unassigned      YES unset  down                  down 
+FastEthernet0/23       unassigned      YES unset  down                  down 
+FastEthernet0/24       unassigned      YES unset  down                  down 
+GigabitEthernet0/1     unassigned      YES unset  down                  down 
+GigabitEthernet0/2     10.1.1.2        YES manual up                    up 
+Vlan1                  unassigned      YES unset  administratively down down 
+Vlan10                 10.1.10.1       YES manual up                    up 
+Vlan20                 10.1.20.1       YES manual up                    up 
+Vlan30                 10.1.30.1       YES manual up                    up 
+Vlan40                 10.1.40.1       YES manual up                    up 
+Vlan50                 192.168.50.1    YES manual up                    down 
+Vlan99                 10.1.99.1       YES manual up                    up 
+Vlan100                10.1.100.1      YES manual up                    up
+DMAIN#sh ip rou
+Codes: C - connected, S - static, I - IGRP, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, E - EGP
+       i - IS-IS, L1 - IS-IS level-1, L2 - IS-IS level-2, ia - IS-IS inter area
+       * - candidate default, U - per-user static route, o - ODR
+       P - periodic downloaded static route
+
+Gateway of last resort is 10.1.1.1 to network 0.0.0.0
+
+     10.0.0.0/8 is variably subnetted, 7 subnets, 2 masks
+C       10.1.1.0/30 is directly connected, GigabitEthernet0/2
+C       10.1.10.0/24 is directly connected, Vlan10
+C       10.1.20.0/24 is directly connected, Vlan20
+C       10.1.30.0/24 is directly connected, Vlan30
+C       10.1.40.0/24 is directly connected, Vlan40
+C       10.1.99.0/24 is directly connected, Vlan99
+C       10.1.100.0/24 is directly connected, Vlan100
+S*   0.0.0.0/0 [1/0] via 10.1.1.1
+
+DMAIN#sh vlan br
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Fa0/5, Fa0/6, Fa0/7, Fa0/8
+                                                Fa0/9, Fa0/11, Fa0/12, Fa0/13
+                                                Fa0/14, Fa0/15, Fa0/16, Fa0/17
+                                                Fa0/18, Fa0/19, Fa0/20, Fa0/21
+                                                Fa0/22, Fa0/23, Fa0/24, Gig0/1
+10   FIK                              active    
+20   FBIM                             active    
+30   PHARMA                           active    
+40   VETENARY                         active    
+50   VLAN0050                         active    
+99   MANAGEMENT                       active    
+100  SERVERS                          active    Fa0/10
+1002 fddi-default                     active    
+1003 token-ring-default               active    
+1004 fddinet-default                  active    
+1005 trnet-default                    active    
+DMAIN#sh int tr
+Port        Mode         Encapsulation  Status        Native vlan
+Po1         on           802.1q         trunking      1
+Po2         on           802.1q         trunking      1
+
+Port        Vlans allowed on trunk
+Po1         10,20,30,40,99-100
+Po2         10,20,30,40,99-100
+
+Port        Vlans allowed and active in management domain
+Po1         10,20,30,40,99,100
+Po2         10,20,30,40,99,100
+
+Port        Vlans in spanning tree forwarding state and not pruned
+Po1         10,20,30,40,100
+Po2         10,20,30,40,99,100
+
+DMAIN#sh eth sum
+Flags:  D - down        P - in port-channel
+        I - stand-alone s - suspended
+        H - Hot-standby (LACP only)
+        R - Layer3      S - Layer2
+        U - in use      f - failed to allocate aggregator
+        u - unsuitable for bundling
+        w - waiting to be aggregated
+        d - default port
+
+
+Number of channel-groups in use: 2
+Number of aggregators:           2
+
+Group  Port-channel  Protocol    Ports
+------+-------------+-----------+----------------------------------------------
+
+1      Po1(SU)           LACP   Fa0/1(P) Fa0/2(P) 
+2      Po2(SU)           LACP   Fa0/3(P) Fa0/4(P) 
+DMAIN#sh stand br
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State    Active          Standby         Virtual IP
+Vl10        10   110 P Active   local           10.1.10.2       10.1.10.254    
+Vl20        20   110 P Active   local           10.1.20.2       10.1.20.254    
+Vl30        30   110 P Active   local           10.1.30.2       10.1.30.254    
+Vl40        40   110 P Active   local           10.1.40.2       10.1.40.254    
+DMAIN#sh access-l
+Extended IP access list BLOCK_VLAN10_TO_VLAN30
+    10 deny ip 10.1.10.0 0.0.0.255 10.1.30.0 0.0.0.255
+    20 permit ip any any
+Extended IP access list FILE_SERVER_RESTRICT
+    10 permit tcp 192.168.10.0 0.0.0.255 host 192.168.50.10 eq ftp
+    20 deny ip any host 192.168.50.10
+    30 permit ip any any
+
+DMAIN#sh ip dhcp poo
+DMAIN#sh ip dhcp bindin
+IP address       Client-ID/              Lease expiration        Type
+                 Hardware address
+
+-------------------------------------------------------------------------------------
+
+SWD1
+SWD1#sh ip int br
+Interface              IP-Address      OK? Method Status                Protocol 
+Port-channel1          unassigned      YES unset  up                    up 
+Port-channel3          unassigned      YES unset  up                    up 
+FastEthernet0/1        unassigned      YES unset  up                    up 
+FastEthernet0/2        unassigned      YES unset  up                    up 
+FastEthernet0/3        unassigned      YES unset  down                  down 
+FastEthernet0/4        unassigned      YES unset  down                  down 
+FastEthernet0/5        unassigned      YES unset  up                    up 
+FastEthernet0/6        unassigned      YES unset  up                    up 
+FastEthernet0/7        unassigned      YES unset  down                  down 
+FastEthernet0/8        unassigned      YES unset  down                  down 
+FastEthernet0/9        unassigned      YES unset  down                  down 
+FastEthernet0/10       unassigned      YES unset  up                    up 
+FastEthernet0/11       unassigned      YES unset  down                  down 
+FastEthernet0/12       unassigned      YES unset  down                  down 
+FastEthernet0/13       unassigned      YES unset  down                  down 
+FastEthernet0/14       unassigned      YES unset  down                  down 
+FastEthernet0/15       unassigned      YES unset  down                  down 
+FastEthernet0/16       unassigned      YES unset  down                  down 
+FastEthernet0/17       unassigned      YES unset  up                    up 
+FastEthernet0/18       unassigned      YES unset  down                  down 
+FastEthernet0/19       unassigned      YES unset  up                    up 
+FastEthernet0/20       unassigned      YES unset  down                  down 
+FastEthernet0/21       unassigned      YES unset  up                    up 
+FastEthernet0/22       unassigned      YES unset  down                  down 
+FastEthernet0/23       unassigned      YES unset  up                    up 
+FastEthernet0/24       unassigned      YES unset  down                  down 
+GigabitEthernet0/1     unassigned      YES unset  up                    up 
+GigabitEthernet0/2     unassigned      YES unset  down                  down 
+Vlan1                  unassigned      YES unset  administratively down down 
+Vlan10                 10.1.10.2       YES manual up                    up 
+Vlan20                 10.1.20.2       YES manual up                    up 
+Vlan30                 10.1.30.2       YES manual up                    up 
+Vlan40                 10.1.40.2       YES manual up                    up 
+Vlan99                 10.1.99.2       YES manual up                    up
+SWD1#sh ip ro
+Codes: C - connected, S - static, I - IGRP, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, E - EGP
+       i - IS-IS, L1 - IS-IS level-1, L2 - IS-IS level-2, ia - IS-IS inter area
+       * - candidate default, U - per-user static route, o - ODR
+       P - periodic downloaded static route
+
+Gateway of last resort is not set
+
+     10.0.0.0/24 is subnetted, 5 subnets
+C       10.1.10.0 is directly connected, Vlan10
+C       10.1.20.0 is directly connected, Vlan20
+C       10.1.30.0 is directly connected, Vlan30
+C       10.1.40.0 is directly connected, Vlan40
+C       10.1.99.0 is directly connected, Vlan99
+
+SWD1#
+SWD1#sh r
+Building configuration...
+
+Current configuration : 2749 bytes
+!
+version 12.2(37)SE1
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+no service password-encryption
+!
+hostname SWD1
+!
+!
+no profinet
+!
+!
+!
+!
+!
+ip routing
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+spanning-tree mode rapid-pvst
+spanning-tree vlan 10,20,30,40,100 priority 8192
+!
+!
+!
+!
+!
+!
+interface Port-channel1
+ switchport trunk allowed vlan 10,20,30,40,99-100
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+!
+interface Port-channel3
+ switchport trunk allowed vlan 10,20,30,40,99-100
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+!
+interface FastEthernet0/1
+ switchport trunk allowed vlan 10,20,30,40,99-100
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-group 1 mode active
+!
+interface FastEthernet0/2
+ switchport trunk allowed vlan 10,20,30,40,99-100
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-group 1 mode active
+!
+interface FastEthernet0/3
+!
+interface FastEthernet0/4
+!
+interface FastEthernet0/5
+ switchport trunk allowed vlan 10,20,30,40,99-100
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-group 3 mode active
+!
+interface FastEthernet0/6
+ switchport trunk allowed vlan 10,20,30,40,99-100
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-group 3 mode active
+!
+interface FastEthernet0/7
+!
+interface FastEthernet0/8
+!
+interface FastEthernet0/9
+!
+interface FastEthernet0/10
+ switchport access vlan 100
+ switchport mode access
+!
+interface FastEthernet0/11
+!
+interface FastEthernet0/12
+!
+interface FastEthernet0/13
+!
+interface FastEthernet0/14
+!
+interface FastEthernet0/15
+!
+interface FastEthernet0/16
+!
+interface FastEthernet0/17
+!
+interface FastEthernet0/18
+!
+interface FastEthernet0/19
+!
+interface FastEthernet0/20
+!
+interface FastEthernet0/21
+!
+interface FastEthernet0/22
+!
+interface FastEthernet0/23
+!
+interface FastEthernet0/24
+!
+interface GigabitEthernet0/1
+!
+interface GigabitEthernet0/2
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface Vlan10
+ mac-address 0005.5e2d.e301
+ ip address 10.1.10.2 255.255.255.0
+ ip helper-address 10.1.100.10
+ standby 10 ip 10.1.10.254
+!
+interface Vlan20
+ mac-address 0005.5e2d.e302
+ ip address 10.1.20.2 255.255.255.0
+ ip helper-address 10.1.100.10
+ standby 20 ip 10.1.20.254
+!
+interface Vlan30
+ mac-address 0005.5e2d.e303
+ ip address 10.1.30.2 255.255.255.0
+ ip helper-address 10.1.100.10
+ standby 30 ip 10.1.30.254
+!
+interface Vlan40
+ mac-address 0005.5e2d.e304
+ ip address 10.1.40.2 255.255.255.0
+ ip helper-address 10.1.100.10
+ standby 40 ip 10.1.40.254
+!
+interface Vlan99
+ mac-address 0005.5e2d.e305
+ ip address 10.1.99.2 255.255.255.0
+!
+ip classless
+!
+ip flow-export version 9
+!
+!
+!
+!
+!
+!
+!
+!
+line con 0
+!
+line aux 0
+!
+line vty 0 4
+ login
+!
+!
+!
+!
+end
+
+SWD1#sh vlan br
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Fa0/3, Fa0/4, Fa0/7, Fa0/8
+                                                Fa0/9, Fa0/11, Fa0/12, Fa0/13
+                                                Fa0/14, Fa0/15, Fa0/16, Fa0/18
+                                                Fa0/20, Fa0/22, Fa0/24, Gig0/1
+                                                Gig0/2
+10   FIK                              active    
+20   FBIM                             active    
+30   PHARMA                           active    
+40   VETENARY                         active    
+99   MANAGEMENT                       active    
+100  SERVERS                          active    Fa0/10
+1002 fddi-default                     active    
+1003 token-ring-default               active    
+1004 fddinet-default                  active    
+1005 trnet-default                    active    
+SWD1#sh int tr
+Port        Mode         Encapsulation  Status        Native vlan
+Po1         on           802.1q         trunking      1
+Po3         on           802.1q         trunking      1
+Fa0/17      auto         n-802.1q       trunking      1
+Fa0/19      auto         n-802.1q       trunking      1
+Fa0/21      auto         n-802.1q       trunking      1
+Fa0/23      auto         n-802.1q       trunking      1
+
+Port        Vlans allowed on trunk
+Po1         10,20,30,40,99-100
+Po3         10,20,30,40,99-100
+Fa0/17      1-1005
+Fa0/19      1-1005
+Fa0/21      1-1005
+Fa0/23      1-1005
+
+Port        Vlans allowed and active in management domain
+Po1         10,20,30,40,99,100
+Po3         10,20,30,40,99,100
+Fa0/17      1,10,20,30,40,99,100
+Fa0/19      1,10,20,30,40,99,100
+Fa0/21      1,10,20,30,40,99,100
+Fa0/23      1,10,20,30,40,99,100
+
+Port        Vlans in spanning tree forwarding state and not pruned
+Po1         10,20,30,40,99,100
+Po3         10,20,30,40,100
+Fa0/17      1,10,20,30,40,99,100
+Fa0/19      1,10,20,30,40,99,100
+Fa0/21      1,10,20,30,40,99,100
+Fa0/23      1,10,20,30,40,99,100
+
+SWD1#sh eth sum
+Flags:  D - down        P - in port-channel
+        I - stand-alone s - suspended
+        H - Hot-standby (LACP only)
+        R - Layer3      S - Layer2
+        U - in use      f - failed to allocate aggregator
+        u - unsuitable for bundling
+        w - waiting to be aggregated
+        d - default port
+
+
+Number of channel-groups in use: 2
+Number of aggregators:           2
+
+Group  Port-channel  Protocol    Ports
+------+-------------+-----------+----------------------------------------------
+
+1      Po1(SU)           LACP   Fa0/1(P) Fa0/2(P) 
+3      Po3(SU)           LACP   Fa0/5(P) Fa0/6(P) 
+SWD1#sh standby br
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State    Active          Standby         Virtual IP
+Vl10        10   100   Standby  10.1.10.1       local           10.1.10.254    
+Vl20        20   100   Standby  10.1.20.1       local           10.1.20.254    
+Vl30        30   100   Standby  10.1.30.1       local           10.1.30.254    
+Vl40        40   100   Standby  10.1.40.1       local           10.1.40.254    
+SWD1#sh access-li
+SWD1#sh ip dhcp pool
+SWD1#sh ip dhcp binding
+IP address       Client-ID/              Lease expiration        Type
+                 Hardware address
+SWD1#
+
+
+------------------------------------------------------------------------------
+SWD2
+
+SWD2#sh ru
+Building configuration...
+
+Current configuration : 2540 bytes
+!
+version 12.2(37)SE1
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+no service password-encryption
+!
+hostname SWD2
+!
+!
+no profinet
+!
+!
+!
+!
+!
+ip routing
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+spanning-tree mode rapid-pvst
+!
+!
+!
+!
+!
+!
+interface Port-channel2
+ switchport trunk allowed vlan 10,20,30,40,99-100
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+!
+interface Port-channel3
+ switchport trunk allowed vlan 10,20,30,40,99-100
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+!
+interface FastEthernet0/1
+!
+interface FastEthernet0/2
+!
+interface FastEthernet0/3
+ switchport trunk allowed vlan 10,20,30,40,99-100
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-group 2 mode active
+!
+interface FastEthernet0/4
+ switchport trunk allowed vlan 10,20,30,40,99-100
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-group 2 mode active
+!
+interface FastEthernet0/5
+ switchport trunk allowed vlan 10,20,30,40,99-100
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-group 3 mode active
+!
+interface FastEthernet0/6
+ switchport trunk allowed vlan 10,20,30,40,99-100
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-group 3 mode active
+!
+interface FastEthernet0/7
+!
+interface FastEthernet0/8
+!
+interface FastEthernet0/9
+!
+interface FastEthernet0/10
+!
+interface FastEthernet0/11
+!
+interface FastEthernet0/12
+!
+interface FastEthernet0/13
+!
+interface FastEthernet0/14
+!
+interface FastEthernet0/15
+!
+interface FastEthernet0/16
+!
+interface FastEthernet0/17
+!
+interface FastEthernet0/18
+!
+interface FastEthernet0/19
+!
+interface FastEthernet0/20
+!
+interface FastEthernet0/21
+!
+interface FastEthernet0/22
+!
+interface FastEthernet0/23
+!
+interface FastEthernet0/24
+!
+interface GigabitEthernet0/1
+!
+interface GigabitEthernet0/2
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface Vlan10
+ mac-address 0002.4a85.b901
+ ip address 10.1.10.3 255.255.255.0
+ ip helper-address 10.1.100.10
+!
+interface Vlan20
+ mac-address 0002.4a85.b902
+ ip address 10.1.20.3 255.255.255.0
+ ip helper-address 10.1.100.10
+!
+interface Vlan30
+ mac-address 0002.4a85.b903
+ ip address 10.1.30.3 255.255.255.0
+ ip helper-address 10.1.100.10
+!
+interface Vlan40
+ mac-address 0002.4a85.b904
+ ip address 10.1.40.3 255.255.255.0
+ ip helper-address 10.1.100.10
+!
+interface Vlan99
+ mac-address 0002.4a85.b905
+ ip address 10.1.99.3 255.255.255.0
+!
+ip classless
+!
+ip flow-export version 9
+!
+!
+!
+!
+!
+!
+!
+!
+line con 0
+!
+line aux 0
+!
+line vty 0 4
+ login
+!
+!
+!
+!
+end
+SWD2#sh ip int br
+Interface              IP-Address      OK? Method Status                Protocol 
+Port-channel2          unassigned      YES unset  up                    up 
+Port-channel3          unassigned      YES unset  up                    up 
+FastEthernet0/1        unassigned      YES unset  down                  down 
+FastEthernet0/2        unassigned      YES unset  down                  down 
+FastEthernet0/3        unassigned      YES unset  up                    up 
+FastEthernet0/4        unassigned      YES unset  up                    up 
+FastEthernet0/5        unassigned      YES unset  up                    up 
+FastEthernet0/6        unassigned      YES unset  up                    up 
+FastEthernet0/7        unassigned      YES unset  down                  down 
+FastEthernet0/8        unassigned      YES unset  down                  down 
+FastEthernet0/9        unassigned      YES unset  down                  down 
+FastEthernet0/10       unassigned      YES unset  down                  down 
+FastEthernet0/11       unassigned      YES unset  down                  down 
+FastEthernet0/12       unassigned      YES unset  down                  down 
+FastEthernet0/13       unassigned      YES unset  down                  down 
+FastEthernet0/14       unassigned      YES unset  down                  down 
+FastEthernet0/15       unassigned      YES unset  down                  down 
+FastEthernet0/16       unassigned      YES unset  down                  down 
+FastEthernet0/17       unassigned      YES unset  down                  down 
+FastEthernet0/18       unassigned      YES unset  up                    up 
+FastEthernet0/19       unassigned      YES unset  down                  down 
+FastEthernet0/20       unassigned      YES unset  up                    up 
+FastEthernet0/21       unassigned      YES unset  down                  down 
+FastEthernet0/22       unassigned      YES unset  up                    up 
+FastEthernet0/23       unassigned      YES unset  down                  down 
+FastEthernet0/24       unassigned      YES unset  up                    up 
+GigabitEthernet0/1     unassigned      YES unset  down                  down 
+GigabitEthernet0/2     unassigned      YES unset  down                  down 
+Vlan1                  unassigned      YES unset  administratively down down 
+Vlan10                 10.1.10.3       YES manual up                    up 
+Vlan20                 10.1.20.3       YES manual up                    up 
+Vlan30                 10.1.30.3       YES manual up                    up 
+Vlan40                 10.1.40.3       YES manual up                    up 
+Vlan99                 10.1.99.3       YES manual up                    up
+SWD2# sh ip ro
+Codes: C - connected, S - static, I - IGRP, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, E - EGP
+       i - IS-IS, L1 - IS-IS level-1, L2 - IS-IS level-2, ia - IS-IS inter area
+       * - candidate default, U - per-user static route, o - ODR
+       P - periodic downloaded static route
+
+Gateway of last resort is not set
+
+     10.0.0.0/24 is subnetted, 5 subnets
+C       10.1.10.0 is directly connected, Vlan10
+C       10.1.20.0 is directly connected, Vlan20
+C       10.1.30.0 is directly connected, Vlan30
+C       10.1.40.0 is directly connected, Vlan40
+C       10.1.99.0 is directly connected, Vlan99
+
+SWD2#sh vla br
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Fa0/1, Fa0/2, Fa0/7, Fa0/8
+                                                Fa0/9, Fa0/10, Fa0/11, Fa0/12
+                                                Fa0/13, Fa0/14, Fa0/15, Fa0/16
+                                                Fa0/17, Fa0/19, Fa0/21, Fa0/23
+                                                Gig0/1, Gig0/2
+10   FIK                              active    
+20   FBIM                             active    
+30   PHARMA                           active    
+40   VETENARY                         active    
+99   MANAGEMENT                       active    
+100  SERVERS                          active    
+1002 fddi-default                     active    
+1003 token-ring-default               active    
+1004 fddinet-default                  active    
+1005 trnet-default                    active
+
+SWD2#sh int tr
+Port        Mode         Encapsulation  Status        Native vlan
+Po2         on           802.1q         trunking      1
+Po3         on           802.1q         trunking      1
+Fa0/18      auto         n-802.1q       trunking      1
+Fa0/20      auto         n-802.1q       trunking      1
+Fa0/22      auto         n-802.1q       trunking      1
+Fa0/24      auto         n-802.1q       trunking      1
+
+Port        Vlans allowed on trunk
+Po2         10,20,30,40,99-100
+Po3         10,20,30,40,99-100
+Fa0/18      1-1005
+Fa0/20      1-1005
+Fa0/22      1-1005
+Fa0/24      1-1005
+
+Port        Vlans allowed and active in management domain
+Po2         10,20,30,40,99,100
+Po3         10,20,30,40,99,100
+Fa0/18      1,10,20,30,40,99,100
+Fa0/20      1,10,20,30,40,99,100
+Fa0/22      1,10,20,30,40,99,100
+Fa0/24      1,10,20,30,40,99,100
+
+Port        Vlans in spanning tree forwarding state and not pruned
+Po2         10,20,30,40,99,100
+Po3         99
+Fa0/18      1,10,20,30,40,99,100
+Fa0/20      1,10,20,30,40,99,100
+Fa0/22      1,10,20,30,40,99,100
+Fa0/24      1,10,20,30,40,99,100
+
+SWD2#sh eth sum
+Flags:  D - down        P - in port-channel
+        I - stand-alone s - suspended
+        H - Hot-standby (LACP only)
+        R - Layer3      S - Layer2
+        U - in use      f - failed to allocate aggregator
+        u - unsuitable for bundling
+        w - waiting to be aggregated
+        d - default port
+
+
+Number of channel-groups in use: 2
+Number of aggregators:           2
+
+Group  Port-channel  Protocol    Ports
+------+-------------+-----------+----------------------------------------------
+
+2      Po2(SU)           LACP   Fa0/3(P) Fa0/4(P) 
+3      Po3(SU)           LACP   Fa0/5(P) Fa0/6(P) 
+SWD2#sh stand br
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State    Active          Standby         Virtual IP
+SWD2#sh ip dhcp pool
+SWD2#sh ip dhcp bind
+IP address       Client-ID/              Lease expiration        Type
+                 Hardware address
+SWD2#
+
+------------------------------------------------------------------------------
+SWITCHES
+BUFFER > WEB SERVER
+
+BUFFER#sh ru
+Building configuration...
+
+Current configuration : 1128 bytes
+!
+version 15.0
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+no service password-encryption
+!
+hostname BUFFER
+!
+!
+!
+!
+!
+!
+spanning-tree mode pvst
+spanning-tree extend system-id
+!
+interface FastEthernet0/1
+ switchport mode access
+!
+interface FastEthernet0/2
+!
+interface FastEthernet0/3
+!
+interface FastEthernet0/4
+!
+interface FastEthernet0/5
+!
+interface FastEthernet0/6
+!
+interface FastEthernet0/7
+!
+interface FastEthernet0/8
+!
+interface FastEthernet0/9
+!
+interface FastEthernet0/10
+!
+interface FastEthernet0/11
+!
+interface FastEthernet0/12
+!
+interface FastEthernet0/13
+!
+interface FastEthernet0/14
+!
+interface FastEthernet0/15
+!
+interface FastEthernet0/16
+!
+interface FastEthernet0/17
+!
+interface FastEthernet0/18
+!
+interface FastEthernet0/19
+!
+interface FastEthernet0/20
+!
+interface FastEthernet0/21
+!
+interface FastEthernet0/22
+!
+interface FastEthernet0/23
+!
+interface FastEthernet0/24
+!
+interface GigabitEthernet0/1
+ switchport mode access
+!
+interface GigabitEthernet0/2
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+!
+!
+!
+line con 0
+!
+line vty 0 4
+ login
+line vty 5 15
+ login
+!
+!
+!
+!
+end
+
+BUFFER#sh vlan br
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Fa0/1, Fa0/2, Fa0/3, Fa0/4
+                                                Fa0/5, Fa0/6, Fa0/7, Fa0/8
+                                                Fa0/9, Fa0/10, Fa0/11, Fa0/12
+                                                Fa0/13, Fa0/14, Fa0/15, Fa0/16
+                                                Fa0/17, Fa0/18, Fa0/19, Fa0/20
+                                                Fa0/21, Fa0/22, Fa0/23, Fa0/24
+                                                Gig0/1, Gig0/2
+100  SERVERS                          active    
+1002 fddi-default                     active    
+1003 token-ring-default               active    
+1004 fddinet-default                  active    
+1005 trnet-default                    active    
+BUFFER#sh int tr
+
+
+BUFFER#sh spann
+VLAN0001
+  Spanning tree enabled protocol ieee
+  Root ID    Priority    32769
+             Address     0002.4ACA.5708
+             This bridge is the root
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32769  (priority 32768 sys-id-ext 1)
+             Address     0002.4ACA.5708
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Gi0/1            Desg FWD 4         128.25   P2p
+Fa0/1            Desg FWD 19        128.1    P2p
+
+BUFFER#sh eth su
+Flags:  D - down        P - in port-channel
+        I - stand-alone s - suspended
+        H - Hot-standby (LACP only)
+        R - Layer3      S - Layer2
+        U - in use      f - failed to allocate aggregator
+        u - unsuitable for bundling
+        w - waiting to be aggregated
+        d - default port
+
+
+Number of channel-groups in use: 0
+Number of aggregators:           0
+
+Group  Port-channel  Protocol    Ports
+------+-------------+-----------+----------------------------------------------
+
+BUFFER#
+
+------------------------------------------------------------------------------
+FIK
+
+FIK#sh ru
+Building configuration...
+
+Current configuration : 1955 bytes
+!
+version 15.0
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+no service password-encryption
+!
+hostname FIK
+!
+!
+!
+!
+!
+!
+spanning-tree mode pvst
+spanning-tree extend system-id
+!
+interface FastEthernet0/1
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/2
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/3
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/4
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/5
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/6
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/7
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/8
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/9
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/10
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/11
+!
+interface FastEthernet0/12
+!
+interface FastEthernet0/13
+!
+interface FastEthernet0/14
+!
+interface FastEthernet0/15
+!
+interface FastEthernet0/16
+!
+interface FastEthernet0/17
+ switchport trunk allowed vlan 10,99-100
+ switchport mode trunk
+!
+interface FastEthernet0/18
+ switchport trunk allowed vlan 10,99-100
+ switchport mode trunk
+!
+interface FastEthernet0/19
+!
+interface FastEthernet0/20
+!
+interface FastEthernet0/21
+!
+interface FastEthernet0/22
+!
+interface FastEthernet0/23
+!
+interface FastEthernet0/24
+!
+interface GigabitEthernet0/1
+!
+interface GigabitEthernet0/2
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+!
+!
+!
+line con 0
+!
+line vty 0 4
+ login
+line vty 5 15
+ login
+!
+!
+!
+!
+end
+FIK#sh vla br
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Fa0/11, Fa0/12, Fa0/13, Fa0/14
+                                                Fa0/15, Fa0/16, Fa0/19, Fa0/20
+                                                Fa0/21, Fa0/22, Fa0/23, Fa0/24
+                                                Gig0/1, Gig0/2
+10   FIK                              active    Fa0/1, Fa0/2, Fa0/3, Fa0/4
+                                                Fa0/5, Fa0/6, Fa0/7, Fa0/8
+                                                Fa0/9, Fa0/10
+20   FBIM                             active    
+30   PHARMA                           active    
+40   VETENARY                         active    
+99   MANAGEMENT                       active    
+100  SERVERS                          active    
+1002 fddi-default                     active    
+1003 token-ring-default               active    
+1004 fddinet-default                  active    
+1005 trnet-default                    active    
+FIK#sh int br
+           ^
+% Invalid input detected at '^' marker.
+	
+FIK#sh int tr
+Port        Mode         Encapsulation  Status        Native vlan
+Fa0/17      on           802.1q         trunking      1
+Fa0/18      on           802.1q         trunking      1
+
+Port        Vlans allowed on trunk
+Fa0/17      10,99-100
+Fa0/18      10,99-100
+
+Port        Vlans allowed and active in management domain
+Fa0/17      10,99,100
+Fa0/18      10,99,100
+
+Port        Vlans in spanning tree forwarding state and not pruned
+Fa0/17      10,100
+Fa0/18      99
+
+FIK#sh spann
+VLAN0001
+  Spanning tree enabled protocol ieee
+  Root ID    Priority    32769
+             Address     0001.972E.15EE
+             Cost        38
+             Port        18(FastEthernet0/18)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32769  (priority 32768 sys-id-ext 1)
+             Address     0001.C7A0.D0CA
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/17           Altn BLK 19        128.17   P2p
+Fa0/18           Root FWD 19        128.18   P2p
+
+VLAN0010
+  Spanning tree enabled protocol ieee
+  Root ID    Priority    4106
+             Address     000C.CFDC.07AE
+             Cost        31
+             Port        17(FastEthernet0/17)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32778  (priority 32768 sys-id-ext 10)
+             Address     0001.C7A0.D0CA
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/1            Desg FWD 19        128.1    P2p
+Fa0/2            Desg FWD 19        128.2    P2p
+Fa0/17           Root FWD 19        128.17   P2p
+Fa0/18           Altn BLK 19        128.18   P2p
+
+VLAN0099
+  Spanning tree enabled protocol ieee
+  Root ID    Priority    32867
+             Address     0001.972E.15EE
+             Cost        38
+             Port        18(FastEthernet0/18)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32867  (priority 32768 sys-id-ext 99)
+             Address     0001.C7A0.D0CA
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/17           Altn BLK 19        128.17   P2p
+Fa0/18           Root FWD 19        128.18   P2p
+
+VLAN0100
+  Spanning tree enabled protocol ieee
+  Root ID    Priority    4196
+             Address     000C.CFDC.07AE
+             Cost        31
+             Port        17(FastEthernet0/17)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32868  (priority 32768 sys-id-ext 100)
+             Address     0001.C7A0.D0CA
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/17           Root FWD 19        128.17   P2p
+Fa0/18           Altn BLK 19        128.18   P2p
+
+FIK#sh eth su
+Flags:  D - down        P - in port-channel
+        I - stand-alone s - suspended
+        H - Hot-standby (LACP only)
+        R - Layer3      S - Layer2
+        U - in use      f - failed to allocate aggregator
+        u - unsuitable for bundling
+        w - waiting to be aggregated
+        d - default port
+
+
+Number of channel-groups in use: 0
+Number of aggregators:           0
+
+Group  Port-channel  Protocol    Ports
+------+-------------+-----------+----------------------------------------------
+
+
+------------------------------------------------------------------------------
+FBIM
+
+FBIM#sh ru
+Building configuration...
+
+Current configuration : 1956 bytes
+!
+version 15.0
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+no service password-encryption
+!
+hostname FBIM
+!
+!
+!
+!
+!
+!
+spanning-tree mode pvst
+spanning-tree extend system-id
+!
+interface FastEthernet0/1
+ switchport access vlan 20
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/2
+ switchport access vlan 20
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/3
+ switchport access vlan 20
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/4
+ switchport access vlan 20
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/5
+ switchport access vlan 20
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/6
+ switchport access vlan 20
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/7
+ switchport access vlan 20
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/8
+ switchport access vlan 20
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/9
+ switchport access vlan 20
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/10
+ switchport access vlan 20
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/11
+!
+interface FastEthernet0/12
+!
+interface FastEthernet0/13
+!
+interface FastEthernet0/14
+!
+interface FastEthernet0/15
+!
+interface FastEthernet0/16
+!
+interface FastEthernet0/17
+!
+interface FastEthernet0/18
+!
+interface FastEthernet0/19
+ switchport trunk allowed vlan 20,99-100
+ switchport mode trunk
+!
+interface FastEthernet0/20
+ switchport trunk allowed vlan 20,99-100
+ switchport mode trunk
+!
+interface FastEthernet0/21
+!
+interface FastEthernet0/22
+!
+interface FastEthernet0/23
+!
+interface FastEthernet0/24
+!
+interface GigabitEthernet0/1
+!
+interface GigabitEthernet0/2
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+!
+!
+!
+line con 0
+!
+line vty 0 4
+ login
+line vty 5 15
+ login
+!
+!
+!
+!
+end
+FBIM#sh vlan br
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Fa0/11, Fa0/12, Fa0/13, Fa0/14
+                                                Fa0/15, Fa0/16, Fa0/17, Fa0/18
+                                                Fa0/21, Fa0/22, Fa0/23, Fa0/24
+                                                Gig0/1, Gig0/2
+10   FIK                              active    
+20   FBIM                             active    Fa0/1, Fa0/2, Fa0/3, Fa0/4
+                                                Fa0/5, Fa0/6, Fa0/7, Fa0/8
+                                                Fa0/9, Fa0/10
+30   PHARMA                           active    
+40   VETENARY                         active    
+99   MANAGEMENT                       active    
+100  SERVERS                          active    
+1002 fddi-default                     active    
+1003 token-ring-default               active    
+1004 fddinet-default                  active    
+1005 trnet-default                    active    
+FBIM#sh int tr
+Port        Mode         Encapsulation  Status        Native vlan
+Fa0/19      on           802.1q         trunking      1
+Fa0/20      on           802.1q         trunking      1
+
+Port        Vlans allowed on trunk
+Fa0/19      20,99-100
+Fa0/20      20,99-100
+
+Port        Vlans allowed and active in management domain
+Fa0/19      20,99,100
+Fa0/20      20,99,100
+
+Port        Vlans in spanning tree forwarding state and not pruned
+Fa0/19      20,99,100
+Fa0/20      99
+
+FBIM#sh spann
+VLAN0001
+  Spanning tree enabled protocol ieee
+  Root ID    Priority    32769
+             Address     0001.972E.15EE
+             This bridge is the root
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32769  (priority 32768 sys-id-ext 1)
+             Address     0001.972E.15EE
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/19           Desg FWD 19        128.19   P2p
+Fa0/20           Desg FWD 19        128.20   P2p
+
+VLAN0020
+  Spanning tree enabled protocol ieee
+  Root ID    Priority    4116
+             Address     000C.CFDC.07AE
+             Cost        31
+             Port        19(FastEthernet0/19)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32788  (priority 32768 sys-id-ext 20)
+             Address     0001.972E.15EE
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/19           Root FWD 19        128.19   P2p
+Fa0/20           Altn BLK 19        128.20   P2p
+Fa0/1            Desg FWD 19        128.1    P2p
+Fa0/2            Desg FWD 19        128.2    P2p
+
+VLAN0099
+  Spanning tree enabled protocol ieee
+  Root ID    Priority    32867
+             Address     0001.972E.15EE
+             This bridge is the root
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32867  (priority 32768 sys-id-ext 99)
+             Address     0001.972E.15EE
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/19           Desg FWD 19        128.19   P2p
+Fa0/20           Desg FWD 19        128.20   P2p
+
+VLAN0100
+  Spanning tree enabled protocol ieee
+  Root ID    Priority    4196
+             Address     000C.CFDC.07AE
+             Cost        31
+             Port        19(FastEthernet0/19)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32868  (priority 32768 sys-id-ext 100)
+             Address     0001.972E.15EE
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/19           Root FWD 19        128.19   P2p
+Fa0/20           Altn BLK 19        128.20   P2p
+
+FBIM#sh eth sum
+Flags:  D - down        P - in port-channel
+        I - stand-alone s - suspended
+        H - Hot-standby (LACP only)
+        R - Layer3      S - Layer2
+        U - in use      f - failed to allocate aggregator
+        u - unsuitable for bundling
+        w - waiting to be aggregated
+        d - default port
+
+
+Number of channel-groups in use: 0
+Number of aggregators:           0
+
+Group  Port-channel  Protocol    Ports
+------+-------------+-----------+----------------------------------------------
+
+FBIM#
+
+------------------------------------------------------------------------------
+PHARMA
+
+PHARMA#sh ru
+Building configuration...
+
+Current configuration : 1958 bytes
+!
+version 15.0
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+no service password-encryption
+!
+hostname PHARMA
+!
+!
+!
+!
+!
+!
+spanning-tree mode pvst
+spanning-tree extend system-id
+!
+interface FastEthernet0/1
+ switchport access vlan 30
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/2
+ switchport access vlan 30
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/3
+ switchport access vlan 30
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/4
+ switchport access vlan 30
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/5
+ switchport access vlan 30
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/6
+ switchport access vlan 30
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/7
+ switchport access vlan 30
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/8
+ switchport access vlan 30
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/9
+ switchport access vlan 30
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/10
+ switchport access vlan 30
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/11
+!
+interface FastEthernet0/12
+!
+interface FastEthernet0/13
+!
+interface FastEthernet0/14
+!
+interface FastEthernet0/15
+!
+interface FastEthernet0/16
+!
+interface FastEthernet0/17
+!
+interface FastEthernet0/18
+!
+interface FastEthernet0/19
+!
+interface FastEthernet0/20
+!
+interface FastEthernet0/21
+ switchport trunk allowed vlan 30,99-100
+ switchport mode trunk
+!
+interface FastEthernet0/22
+ switchport trunk allowed vlan 30,99-100
+ switchport mode trunk
+!
+interface FastEthernet0/23
+!
+interface FastEthernet0/24
+!
+interface GigabitEthernet0/1
+!
+interface GigabitEthernet0/2
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+!
+!
+!
+line con 0
+!
+line vty 0 4
+ login
+line vty 5 15
+ login
+!
+!
+!
+!
+end
+PHARMA# sh vla br
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Fa0/11, Fa0/12, Fa0/13, Fa0/14
+                                                Fa0/15, Fa0/16, Fa0/17, Fa0/18
+                                                Fa0/19, Fa0/20, Fa0/23, Fa0/24
+                                                Gig0/1, Gig0/2
+10   FIK                              active    
+20   FBIM                             active    
+30   PHARMA                           active    Fa0/1, Fa0/2, Fa0/3, Fa0/4
+                                                Fa0/5, Fa0/6, Fa0/7, Fa0/8
+                                                Fa0/9, Fa0/10
+40   VETENARY                         active    
+99   MANAGEMENT                       active    
+100  SERVERS                          active    
+1002 fddi-default                     active    
+1003 token-ring-default               active    
+1004 fddinet-default                  active    
+1005 trnet-default                    active    
+PHARMA#sh int tr
+Port        Mode         Encapsulation  Status        Native vlan
+Fa0/21      on           802.1q         trunking      1
+Fa0/22      on           802.1q         trunking      1
+
+Port        Vlans allowed on trunk
+Fa0/21      30,99-100
+Fa0/22      30,99-100
+
+Port        Vlans allowed and active in management domain
+Fa0/21      30,99,100
+Fa0/22      30,99,100
+
+Port        Vlans in spanning tree forwarding state and not pruned
+Fa0/21      30,100
+Fa0/22      99
+
+PHARMA#sh spann
+VLAN0001
+  Spanning tree enabled protocol ieee
+  Root ID    Priority    32769
+             Address     0001.972E.15EE
+             Cost        38
+             Port        22(FastEthernet0/22)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32769  (priority 32768 sys-id-ext 1)
+             Address     0002.4A49.B2DD
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/22           Root FWD 19        128.22   P2p
+Fa0/21           Altn BLK 19        128.21   P2p
+
+VLAN0030
+  Spanning tree enabled protocol ieee
+  Root ID    Priority    4126
+             Address     000C.CFDC.07AE
+             Cost        31
+             Port        21(FastEthernet0/21)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32798  (priority 32768 sys-id-ext 30)
+             Address     0002.4A49.B2DD
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/1            Desg FWD 19        128.1    P2p
+Fa0/2            Desg FWD 19        128.2    P2p
+Fa0/22           Altn BLK 19        128.22   P2p
+Fa0/21           Root FWD 19        128.21   P2p
+
+VLAN0099
+  Spanning tree enabled protocol ieee
+  Root ID    Priority    32867
+             Address     0001.972E.15EE
+             Cost        38
+             Port        22(FastEthernet0/22)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32867  (priority 32768 sys-id-ext 99)
+             Address     0002.4A49.B2DD
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/22           Root FWD 19        128.22   P2p
+Fa0/21           Altn BLK 19        128.21   P2p
+
+VLAN0100
+  Spanning tree enabled protocol ieee
+  Root ID    Priority    4196
+             Address     000C.CFDC.07AE
+             Cost        31
+             Port        21(FastEthernet0/21)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32868  (priority 32768 sys-id-ext 100)
+             Address     0002.4A49.B2DD
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/22           Altn BLK 19        128.22   P2p
+Fa0/21           Root FWD 19        128.21   P2p
+
+PHARMA#sh eth s
+Flags:  D - down        P - in port-channel
+        I - stand-alone s - suspended
+        H - Hot-standby (LACP only)
+        R - Layer3      S - Layer2
+        U - in use      f - failed to allocate aggregator
+        u - unsuitable for bundling
+        w - waiting to be aggregated
+        d - default port
+
+
+Number of channel-groups in use: 0
+Number of aggregators:           0
+
+Group  Port-channel  Protocol    Ports
+------+-------------+-----------+----------------------------------------------
+
+PHARMA#
+
+------------------------------------------------------------------------------
+VETERNARY
+
+VETENARY#sh ru
+Building configuration...
+
+Current configuration : 1960 bytes
+!
+version 15.0
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+no service password-encryption
+!
+hostname VETENARY
+!
+!
+!
+!
+!
+!
+spanning-tree mode pvst
+spanning-tree extend system-id
+!
+interface FastEthernet0/1
+ switchport access vlan 40
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/2
+ switchport access vlan 40
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/3
+ switchport access vlan 40
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/4
+ switchport access vlan 40
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/5
+ switchport access vlan 40
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/6
+ switchport access vlan 40
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/7
+ switchport access vlan 40
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/8
+ switchport access vlan 40
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/9
+ switchport access vlan 40
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/10
+ switchport access vlan 40
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/11
+!
+interface FastEthernet0/12
+!
+interface FastEthernet0/13
+!
+interface FastEthernet0/14
+!
+interface FastEthernet0/15
+!
+interface FastEthernet0/16
+!
+interface FastEthernet0/17
+!
+interface FastEthernet0/18
+!
+interface FastEthernet0/19
+!
+interface FastEthernet0/20
+!
+interface FastEthernet0/21
+!
+interface FastEthernet0/22
+!
+interface FastEthernet0/23
+ switchport trunk allowed vlan 40,99-100
+ switchport mode trunk
+!
+interface FastEthernet0/24
+ switchport trunk allowed vlan 40,99-100
+ switchport mode trunk
+!
+interface GigabitEthernet0/1
+!
+interface GigabitEthernet0/2
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+!
+!
+!
+line con 0
+!
+line vty 0 4
+ login
+line vty 5 15
+ login
+!
+!
+!
+!
+end
+VETENARY#sh vlan br
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Fa0/11, Fa0/12, Fa0/13, Fa0/14
+                                                Fa0/15, Fa0/16, Fa0/17, Fa0/18
+                                                Fa0/19, Fa0/20, Fa0/21, Fa0/22
+                                                Gig0/1, Gig0/2
+10   FIK                              active    
+20   FBIM                             active    
+30   PHARMA                           active    
+40   VETENARY                         active    Fa0/1, Fa0/2, Fa0/3, Fa0/4
+                                                Fa0/5, Fa0/6, Fa0/7, Fa0/8
+                                                Fa0/9, Fa0/10
+99   MANAGEMENT                       active    
+100  SERVERS                          active    
+1002 fddi-default                     active    
+1003 token-ring-default               active    
+1004 fddinet-default                  active    
+1005 trnet-default                    active    
+VETENARY#sh intr tr
+               ^
+% Invalid input detected at '^' marker.
+	
+VETENARY#sh int tr
+Port        Mode         Encapsulation  Status        Native vlan
+Fa0/23      on           802.1q         trunking      1
+Fa0/24      on           802.1q         trunking      1
+
+Port        Vlans allowed on trunk
+Fa0/23      40,99-100
+Fa0/24      40,99-100
+
+Port        Vlans allowed and active in management domain
+Fa0/23      40,99,100
+Fa0/24      40,99,100
+
+Port        Vlans in spanning tree forwarding state and not pruned
+Fa0/23      40,100
+Fa0/24      99
+
+VETENARY#sh spann
+VLAN0001
+  Spanning tree enabled protocol ieee
+  Root ID    Priority    32769
+             Address     0001.972E.15EE
+             Cost        38
+             Port        24(FastEthernet0/24)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32769  (priority 32768 sys-id-ext 1)
+             Address     000C.85C9.6B9B
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/23           Altn BLK 19        128.23   P2p
+Fa0/24           Root FWD 19        128.24   P2p
+
+VLAN0040
+  Spanning tree enabled protocol ieee
+  Root ID    Priority    4136
+             Address     000C.CFDC.07AE
+             Cost        31
+             Port        23(FastEthernet0/23)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32808  (priority 32768 sys-id-ext 40)
+             Address     000C.85C9.6B9B
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/1            Desg FWD 19        128.1    P2p
+Fa0/2            Desg FWD 19        128.2    P2p
+Fa0/23           Root FWD 19        128.23   P2p
+Fa0/24           Altn BLK 19        128.24   P2p
+
+VLAN0099
+  Spanning tree enabled protocol ieee
+  Root ID    Priority    32867
+             Address     0001.972E.15EE
+             Cost        38
+             Port        24(FastEthernet0/24)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32867  (priority 32768 sys-id-ext 99)
+             Address     000C.85C9.6B9B
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/23           Altn BLK 19        128.23   P2p
+Fa0/24           Root FWD 19        128.24   P2p
+
+VLAN0100
+  Spanning tree enabled protocol ieee
+  Root ID    Priority    4196
+             Address     000C.CFDC.07AE
+             Cost        31
+             Port        23(FastEthernet0/23)
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32868  (priority 32768 sys-id-ext 100)
+             Address     000C.85C9.6B9B
+             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  20
+
+Interface        Role Sts Cost      Prio.Nbr Type
+---------------- ---- --- --------- -------- --------------------------------
+Fa0/23           Root FWD 19        128.23   P2p
+Fa0/24           Altn BLK 19        128.24   P2p
+
+VETENARY#sh eth su
+Flags:  D - down        P - in port-channel
+        I - stand-alone s - suspended
+        H - Hot-standby (LACP only)
+        R - Layer3      S - Layer2
+        U - in use      f - failed to allocate aggregator
+        u - unsuitable for bundling
+        w - waiting to be aggregated
+        d - default port
+
+
+Number of channel-groups in use: 0
+Number of aggregators:           0
+
+Group  Port-channel  Protocol    Ports
+------+-------------+-----------+----------------------------------------------
+
+
+------------------------------------------------------------------------------
+SERVERS
+DHCP
+
+dhcp service on
+Pool Name	Default Gateway		DNS Server	Start IP Address	Subnet Mask		Max User
+VLAN40		10.1.40.254		0.0.0.0		10.1.40.21		255.255.255.0		234
+VLAN30		10.1.30.254		0.0.0.0		10.1.30.21		255.255.255.0		234
+VLAN20		10.1.20.254		0.0.0.0		10.1.20.21		255.255.255.0		234
+VLAN10		10.1.10.254		0.0.0.0		10.1.10.21		255.255.255.0		234
+serverPool	0.0.0.0			0.0.0.0		10.1.100.0		255.255.255.0		512
+
+------------------------------------------------------------------------------
+WEBSERVER
+HTTP ON
+------------------------------------------------------------------------------
+PCs - DHCP
+
+------------------------------------------------------------------------------
+
+
+CAMPUS 2
+ROUTER
+CAMPUS2#sh ru
+Building configuration...
+
+Current configuration : 897 bytes
+!
+version 15.1
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+no service password-encryption
+!
+hostname CAMPUS2
+!
+!
+!
+!
+!
+!
+!
+!
+no ip cef
+no ipv6 cef
+!
+!
+!
+!
+license udi pid CISCO2911/K9 sn FTX1524AMT6-
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+spanning-tree mode pvst
+!
+!
+!
+!
+!
+!
+interface GigabitEthernet0/0
+ no ip address
+ duplex auto
+ speed auto
+ shutdown
+!
+interface GigabitEthernet0/1
+ no ip address
+ duplex auto
+ speed auto
+ shutdown
+!
+interface GigabitEthernet0/2
+ ip address 10.2.40.1 255.255.255.0
+ duplex auto
+ speed auto
+!
+interface Serial0/0/0
+ ip address 10.1.255.2 255.255.255.252
+ clock rate 2000000
+!
+interface Serial0/0/1
+ no ip address
+ clock rate 2000000
+ shutdown
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+ip classless
+ip route 0.0.0.0 0.0.0.0 10.1.255.1 
+!
+ip flow-export version 9
+!
+!
+!
+!
+!
+!
+!
+line con 0
+!
+line aux 0
+!
+line vty 0 4
+ login
+!
+!
+!
+end
+
+CAMPUS2#
+CAMPUS2#sh ip int br
+Interface              IP-Address      OK? Method Status                Protocol 
+GigabitEthernet0/0     unassigned      YES unset  administratively down down 
+GigabitEthernet0/1     unassigned      YES unset  administratively down down 
+GigabitEthernet0/2     10.2.40.1       YES manual up                    up 
+Serial0/0/0            10.1.255.2      YES manual up                    up 
+Serial0/0/1            unassigned      YES unset  administratively down down 
+Vlan1                  unassigned      YES unset  administratively down down
+CAMPUS2#sh ip rou
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, E - EGP
+       i - IS-IS, L1 - IS-IS level-1, L2 - IS-IS level-2, ia - IS-IS inter area
+       * - candidate default, U - per-user static route, o - ODR
+       P - periodic downloaded static route
+
+Gateway of last resort is 10.1.255.1 to network 0.0.0.0
+
+     10.0.0.0/8 is variably subnetted, 4 subnets, 3 masks
+C       10.1.255.0/30 is directly connected, Serial0/0/0
+L       10.1.255.2/32 is directly connected, Serial0/0/0
+C       10.2.40.0/24 is directly connected, GigabitEthernet0/2
+L       10.2.40.1/32 is directly connected, GigabitEthernet0/2
+S*   0.0.0.0/0 [1/0] via 10.1.255.1
+
+CAMPUS2#sh vlan br
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    
+1002 fddi-default                     active    
+1003 token-ring-default               active    
+1004 fddinet-default                  active    
+1005 trnet-default                    active    
+CAMPUS2#sh int br
+               ^
+% Invalid input detected at '^' marker.
+	
+CAMPUS2#sh int tr
+
+
+CAMPUS2#sho eth sum
+            ^
+% Invalid input detected at '^' marker.
+	
+CAMPUS2#sh standby br
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State    Active          Standby         Virtual IP
+CAMPUS2#sh access-l
+CAMPUS2#sh ip dhcp pool
+CAMPUS2#sh ip dhcp bind
+IP address       Client-ID/              Lease expiration        Type
+                 Hardware address
+CAMPUS2#
+
+
+-----------------------------------------------------------------------------
+
+
+DMAIN2
+
+
+DMAIN2#sh ru
+Building configuration...
+
+Current configuration : 1408 bytes
+!
+version 12.2(37)SE1
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+no service password-encryption
+!
+hostname DMAIN2
+!
+!
+no profinet
+!
+!
+!
+!
+!
+ip routing
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+spanning-tree mode pvst
+!
+!
+!
+!
+!
+!
+interface FastEthernet0/1
+ switchport access vlan 40
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/2
+!
+interface FastEthernet0/3
+!
+interface FastEthernet0/4
+!
+interface FastEthernet0/5
+!
+interface FastEthernet0/6
+!
+interface FastEthernet0/7
+!
+interface FastEthernet0/8
+!
+interface FastEthernet0/9
+!
+interface FastEthernet0/10
+!
+interface FastEthernet0/11
+!
+interface FastEthernet0/12
+!
+interface FastEthernet0/13
+!
+interface FastEthernet0/14
+!
+interface FastEthernet0/15
+!
+interface FastEthernet0/16
+!
+interface FastEthernet0/17
+!
+interface FastEthernet0/18
+!
+interface FastEthernet0/19
+!
+interface FastEthernet0/20
+!
+interface FastEthernet0/21
+!
+interface FastEthernet0/22
+!
+interface FastEthernet0/23
+!
+interface FastEthernet0/24
+!
+interface GigabitEthernet0/1
+!
+interface GigabitEthernet0/2
+ switchport access vlan 40
+ switchport mode access
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface Vlan40
+ mac-address 0001.c727.ae01
+ ip address 10.2.40.2 255.255.255.0
+!
+ip classless
+ip route 0.0.0.0 0.0.0.0 10.2.40.1 
+!
+ip flow-export version 9
+!
+!
+!
+!
+!
+!
+!
+!
+line con 0
+!
+line aux 0
+!
+line vty 0 4
+ login
+!
+!
+!
+!
+end
+
+DMAIN2#sh ip int br
+Interface              IP-Address      OK? Method Status                Protocol 
+FastEthernet0/1        unassigned      YES unset  up                    up 
+FastEthernet0/2        unassigned      YES unset  down                  down 
+FastEthernet0/3        unassigned      YES unset  down                  down 
+FastEthernet0/4        unassigned      YES unset  down                  down 
+FastEthernet0/5        unassigned      YES unset  down                  down 
+FastEthernet0/6        unassigned      YES unset  down                  down 
+FastEthernet0/7        unassigned      YES unset  down                  down 
+FastEthernet0/8        unassigned      YES unset  down                  down 
+FastEthernet0/9        unassigned      YES unset  down                  down 
+FastEthernet0/10       unassigned      YES unset  down                  down 
+FastEthernet0/11       unassigned      YES unset  down                  down 
+FastEthernet0/12       unassigned      YES unset  down                  down 
+FastEthernet0/13       unassigned      YES unset  down                  down 
+FastEthernet0/14       unassigned      YES unset  down                  down 
+FastEthernet0/15       unassigned      YES unset  down                  down 
+FastEthernet0/16       unassigned      YES unset  down                  down 
+FastEthernet0/17       unassigned      YES unset  down                  down 
+FastEthernet0/18       unassigned      YES unset  down                  down 
+FastEthernet0/19       unassigned      YES unset  down                  down 
+FastEthernet0/20       unassigned      YES unset  down                  down 
+FastEthernet0/21       unassigned      YES unset  down                  down 
+FastEthernet0/22       unassigned      YES unset  down                  down 
+FastEthernet0/23       unassigned      YES unset  down                  down 
+FastEthernet0/24       unassigned      YES unset  down                  down 
+GigabitEthernet0/1     unassigned      YES unset  down                  down 
+GigabitEthernet0/2     unassigned      YES unset  up                    up 
+Vlan1                  unassigned      YES unset  administratively down down 
+Vlan40                 10.2.40.2       YES manual up                    up
+DMAIN2#sh ip rou
+Codes: C - connected, S - static, I - IGRP, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, E - EGP
+       i - IS-IS, L1 - IS-IS level-1, L2 - IS-IS level-2, ia - IS-IS inter area
+       * - candidate default, U - per-user static route, o - ODR
+       P - periodic downloaded static route
+
+Gateway of last resort is 10.2.40.1 to network 0.0.0.0
+
+     10.0.0.0/24 is subnetted, 1 subnets
+C       10.2.40.0 is directly connected, Vlan40
+S*   0.0.0.0/0 [1/0] via 10.2.40.1
+
+DMAIN2#sh vlan br
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Fa0/2, Fa0/3, Fa0/4, Fa0/5
+                                                Fa0/6, Fa0/7, Fa0/8, Fa0/9
+                                                Fa0/10, Fa0/11, Fa0/12, Fa0/13
+                                                Fa0/14, Fa0/15, Fa0/16, Fa0/17
+                                                Fa0/18, Fa0/19, Fa0/20, Fa0/21
+                                                Fa0/22, Fa0/23, Fa0/24, Gig0/1
+40   C2_TESTER                        active    Fa0/1, Gig0/2
+1002 fddi-default                     active    
+1003 token-ring-default               active    
+1004 fddinet-default                  active    
+1005 trnet-default                    active    
+DMAIN2#sh int tr
+
+
+DMAIN2#sh eth sum
+Flags:  D - down        P - in port-channel
+        I - stand-alone s - suspended
+        H - Hot-standby (LACP only)
+        R - Layer3      S - Layer2
+        U - in use      f - failed to allocate aggregator
+        u - unsuitable for bundling
+        w - waiting to be aggregated
+        d - default port
+
+
+Number of channel-groups in use: 0
+Number of aggregators:           0
+
+Group  Port-channel  Protocol    Ports
+------+-------------+-----------+----------------------------------------------
+
+DMAIN2#sh atand br
+           ^
+% Invalid input detected at '^' marker.
+	
+DMAIN2#sh standby br
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State    Active          Standby         Virtual IP
+DMAIN2#sh access-l
+DMAIN2#sh ip dhcp pool
+DMAIN2#sh ip dhcp bin
+IP address       Client-ID/              Lease expiration        Type
+                 Hardware address
+DMAIN2#
+
+
+PCs - STATIC 10.2.40.10 255.255.255.0  def gate: 10.2.40.2
+
+----------------------------------------------------------------------
+
+PENDING - compiled across months (no order, some stuff is not being implemented, ask for confirmation and reason if recommended/opposed to setup)
+
+WIP REPORT
+COMPLETED -  vlans, ips, dhcp server, pc can ping other pcs, spanning tree, etherchannels LACP active
+NOT COMPLETED - HSRP
+WIP PoC [Multilayer → WAN Router → Access → DHCP Server]
+
+PHASE 1 - BASIC SETUP
+1. VLAN
+2. TRUNK + RAPID PVST+
+3. ETHERCHANNEL LACP (TRUNK ON PORT-CHANNEL)
+
+PHASE 2 - RESILIENCE
+1. HSRP (MULTILAYER | ON SVI NOT PHYS PORT | PRIORITY, PREEMPT, VIRTUAL GATEWAY(WILL BE USED ON END USER))
+
+PHASE 3 - IP FUNCTIONALITY
+1. DHCP (ON SERVER | IP HELPERS ON SVI | EXCLUDED ADDRESSES | PER-VLAN POOLS)
+VLAN 10 – Faculty A
+VLAN 20 – Faculty B
+VLAN 30 – Faculty C
+VLAN 40 – Faculty D
+VLAN 99 – Management
+VLAN 100 – Servers
+WIP OVERALL
+1. ACL
+2. ROUTER BASED FIREWALL
+3. STICKY PORTS, SHUTDOWN? UNRECOGNIZED
+4. DMZ
+WHAT IS THE DIFF BETWEEN ACL AND RBA? can i just say i have rba but point to acl?
+
+ACL CONFIG FYP 2 WIP
+ 
+1. DMZ G0/0 - G0/1
+Allow: HTTP (80), HTTPS (443) 
+Deny: everything else
+- if not, ssh, ftp, port scan, service exploit, direct attacks
+
+2. DHCP LIMIT TRAFFIC OPTIONAL
+- DANGEROUS
+- CAN BREAK DHCP
+- THINK ABOUT IT FIRST
+
+3. VLAN 30
+MAKE DMAIN ROOT BRIDGE STP
+- ALWAYS MAKE TRAFFIC FLOW THROUGH DMAIN
+IMPLEMENT ACL ON BOTH SWD1/2, DURING OUTAGE IT STILL BLOCKS
+BLOCK VLAN 30 ACCESS INTERCAMPUS (OPTIONAL)
+- ELSE CAN REMOTE, SPREAD MALWARE, ACCESS RESTRICTED RESOURCE (ASSUME VLAN 30 HIGH RISK DEVICES E.G. LAB FOCUSED FACULTIES)
+ 
+2/4 NEW UPDATES
+
+HSRP IMPLEMENTED ON DMAIN AND SWD1 (SWD2 NOT IN HSRP DUE TO STABILITY)
+DHCP SHIFTED TO VIRTUAL GATEWAYS .254
+ACL VLAN 10 > VLAN 30 AND VICE VERSA NOT WORKING 
+
+3/4 NEW UPDATES
+
+WEB SERVER CONFIGURED
+ALL VLANS CAN ACCESS
+
+SECOND CAMPUS - PoC SETUP
+VLAN 99 – Management
+VLAN 100 – Backup Server
